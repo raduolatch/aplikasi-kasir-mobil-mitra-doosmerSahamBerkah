@@ -20,6 +20,7 @@ class DashboardScreen extends StatelessWidget {
       final todayTx = ctrl.todayTx.toList();
       final topVtypes = ctrl.topVtypes.toList();
       final width = MediaQuery.of(context).size.width;
+      final isSmall = width < 430;
 
       return SingleChildScrollView(
         padding: EdgeInsets.all(width < 600 ? 14 : 24),
@@ -32,24 +33,27 @@ class DashboardScreen extends StatelessWidget {
               crossAxisCount: width >= 900 ? 4 : 2,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
-              childAspectRatio: width < 450 ? 1.35 : 1.7,
+
+              // Dibuat lebih tinggi di layar kecil agar tidak overflow.
+              childAspectRatio: isSmall ? 1.18 : 1.55,
+
               children: [
-                StatCard(
+                _SafeStatCard(
                   label: 'Pendapatan Hari Ini',
                   value: Fmt.rupiah(ctrl.todayRevenue),
                   sub: '${todayTx.length} transaksi',
                 ),
-                StatCard(
+                _SafeStatCard(
                   label: 'Total Transaksi',
                   value: '${transactions.length}',
                   sub: 'Semua waktu',
                 ),
-                StatCard(
+                _SafeStatCard(
                   label: 'Kendaraan Dicuci',
                   value: '${todayTx.length}',
                   sub: 'Hari ini',
                 ),
-                StatCard(
+                _SafeStatCard(
                   label: 'Rata-rata/Transaksi',
                   value: Fmt.rupiah(ctrl.avgPerTx),
                   sub: 'Per kendaraan',
@@ -60,6 +64,7 @@ class DashboardScreen extends StatelessWidget {
             LayoutBuilder(
               builder: (context, box) {
                 final wide = box.maxWidth >= 600;
+
                 final chart7Hari = BlockCard(
                   header: Text(
                     '7 Hari Terakhir',
@@ -74,6 +79,7 @@ class DashboardScreen extends StatelessWidget {
                     child: BarChartWidget(data: ctrl.weeklyData),
                   ),
                 );
+
                 final chartLayanan = BlockCard(
                   header: Text(
                     'Layanan Terlaris',
@@ -88,30 +94,42 @@ class DashboardScreen extends StatelessWidget {
                     child: topVtypes.isEmpty
                         ? Text(
                             'Belum ada data',
-                            style: GoogleFonts.dmSans(fontSize: 12, color: AppColors.text3),
+                            style: GoogleFonts.dmSans(
+                              fontSize: 12,
+                              color: AppColors.text3,
+                            ),
                           )
                         : Column(
                             children: topVtypes.map((v) {
                               final maxCount = topVtypes.first['count'] as int;
                               final count = v['count'] as int;
-                              final ratio = maxCount == 0 ? 0.0 : count / maxCount;
+                              final ratio =
+                                  maxCount == 0 ? 0.0 : count / maxCount;
+
                               return Padding(
                                 padding: const EdgeInsets.only(bottom: 10),
                                 child: Column(
                                   children: [
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         Expanded(
                                           child: Text(
                                             v['nama'] as String,
-                                            style: GoogleFonts.dmSans(fontSize: 12, color: AppColors.text),
+                                            style: GoogleFonts.dmSans(
+                                              fontSize: 12,
+                                              color: AppColors.text,
+                                            ),
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ),
                                         Text(
                                           '${count}x',
-                                          style: GoogleFonts.spaceMono(fontSize: 11, color: AppColors.text2),
+                                          style: GoogleFonts.spaceMono(
+                                            fontSize: 11,
+                                            color: AppColors.text2,
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -121,7 +139,10 @@ class DashboardScreen extends StatelessWidget {
                                       child: LinearProgressIndicator(
                                         value: ratio,
                                         backgroundColor: AppColors.surface3,
-                                        valueColor: const AlwaysStoppedAnimation(AppColors.accent),
+                                        valueColor:
+                                            const AlwaysStoppedAnimation(
+                                          AppColors.accent,
+                                        ),
                                         minHeight: 4,
                                       ),
                                     ),
@@ -143,6 +164,7 @@ class DashboardScreen extends StatelessWidget {
                     ],
                   );
                 }
+
                 return Column(
                   children: [
                     chart7Hari,
@@ -156,7 +178,11 @@ class DashboardScreen extends StatelessWidget {
             BlockCard(
               header: Text(
                 'Transaksi Terbaru',
-                style: GoogleFonts.dmSans(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.text),
+                style: GoogleFonts.dmSans(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.text,
+                ),
               ),
               child: transactions.isEmpty
                   ? Padding(
@@ -164,16 +190,22 @@ class DashboardScreen extends StatelessWidget {
                       child: Center(
                         child: Text(
                           'Belum ada transaksi',
-                          style: GoogleFonts.dmSans(fontSize: 12, color: AppColors.text3),
+                          style: GoogleFonts.dmSans(
+                            fontSize: 12,
+                            color: AppColors.text3,
+                          ),
                         ),
                       ),
                     )
                   : SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
                       child: DataTable(
-                        headingRowColor: WidgetStateProperty.all(AppColors.bg2),
+                        headingRowColor:
+                            WidgetStateProperty.all(AppColors.bg2),
                         dataRowColor: WidgetStateProperty.resolveWith(
-                          (s) => s.contains(WidgetState.hovered) ? AppColors.surface2 : Colors.transparent,
+                          (s) => s.contains(WidgetState.hovered)
+                              ? AppColors.surface2
+                              : Colors.transparent,
                         ),
                         columnSpacing: 20,
                         headingTextStyle: GoogleFonts.dmSans(
@@ -193,11 +225,52 @@ class DashboardScreen extends StatelessWidget {
                         rows: transactions.take(6).map((t) {
                           return DataRow(
                             cells: [
-                              DataCell(Text(t.id, style: GoogleFonts.spaceMono(fontSize: 11, color: AppColors.text2))),
-                              DataCell(Text(t.plat, style: GoogleFonts.spaceMono(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.text))),
-                              DataCell(Text('${t.tanggal}\n${t.waktu}', style: GoogleFonts.dmSans(fontSize: 11, color: AppColors.text2))),
-                              DataCell(Text(t.vtypeNama, style: GoogleFonts.dmSans(fontSize: 12, color: AppColors.text))),
-                              DataCell(Text(Fmt.rupiah(t.total), style: GoogleFonts.spaceMono(fontSize: 12, color: AppColors.text))),
+                              DataCell(
+                                Text(
+                                  t.id,
+                                  style: GoogleFonts.spaceMono(
+                                    fontSize: 11,
+                                    color: AppColors.text2,
+                                  ),
+                                ),
+                              ),
+                              DataCell(
+                                Text(
+                                  t.plat,
+                                  style: GoogleFonts.spaceMono(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.text,
+                                  ),
+                                ),
+                              ),
+                              DataCell(
+                                Text(
+                                  '${t.tanggal}\n${t.waktu}',
+                                  style: GoogleFonts.dmSans(
+                                    fontSize: 11,
+                                    color: AppColors.text2,
+                                  ),
+                                ),
+                              ),
+                              DataCell(
+                                Text(
+                                  t.vtypeNama,
+                                  style: GoogleFonts.dmSans(
+                                    fontSize: 12,
+                                    color: AppColors.text,
+                                  ),
+                                ),
+                              ),
+                              DataCell(
+                                Text(
+                                  Fmt.rupiah(t.total),
+                                  style: GoogleFonts.spaceMono(
+                                    fontSize: 12,
+                                    color: AppColors.text,
+                                  ),
+                                ),
+                              ),
                               DataCell(_metodeTag(t.metode)),
                             ],
                           );
@@ -217,6 +290,81 @@ class DashboardScreen extends StatelessWidget {
         : m == 'QRIS'
             ? TagVariant.blue
             : TagVariant.amber;
+
     return AppTag(m, variant: v);
+  }
+}
+
+class _SafeStatCard extends StatelessWidget {
+  final String label;
+  final String value;
+  final String? sub;
+
+  const _SafeStatCard({
+    required this.label,
+    required this.value,
+    this.sub,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    final valueFont = width < 430 ? 21.0 : 26.0;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label.toUpperCase(),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.dmSans(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.7,
+              color: AppColors.text3,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  style: GoogleFonts.spaceMono(
+                    fontSize: valueFont,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.text,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (sub != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              sub!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: GoogleFonts.dmSans(
+                fontSize: 11,
+                color: AppColors.text3,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 }
