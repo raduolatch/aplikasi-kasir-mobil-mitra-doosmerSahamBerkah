@@ -9,6 +9,7 @@ import '../../controllers/transaction_controller.dart';
 import '../../utils/app_theme.dart';
 import 'dashboard_screen.dart';
 import 'history_screen.dart';
+import 'monitoring_screen.dart';
 import 'price_list_screen.dart';
 import 'rekap_screen.dart';
 import 'settings_screen.dart';
@@ -27,6 +28,7 @@ class _AdminShellState extends State<AdminShell> {
 
   final _pages = const [
     DashboardScreen(),
+    MonitoringScreen(),
     PriceListScreen(),
     HistoryScreen(),
     RekapScreen(),
@@ -36,6 +38,7 @@ class _AdminShellState extends State<AdminShell> {
 
   final _titles = const [
     'Dashboard',
+    'Monitoring Operasional',
     'Daftar Harga',
     'Histori Pembayaran',
     'Rekap Keuangan',
@@ -45,6 +48,7 @@ class _AdminShellState extends State<AdminShell> {
 
   final _navItems = const [
     _NavItem(icon: Icons.grid_view_rounded, label: 'Dashboard'),
+    _NavItem(icon: Icons.monitor_heart_outlined, label: 'Monitoring'),
     _NavItem(icon: Icons.attach_money_rounded, label: 'Daftar Harga'),
     _NavItem(icon: Icons.receipt_long_rounded, label: 'Histori'),
     _NavItem(icon: Icons.bar_chart_rounded, label: 'Rekap'),
@@ -54,9 +58,9 @@ class _AdminShellState extends State<AdminShell> {
 
   final _sections = const {
     0: 'Utama',
-    1: 'Layanan',
-    2: 'Laporan',
-    4: 'Sistem',
+    2: 'Layanan',
+    3: 'Laporan',
+    5: 'Sistem',
   };
 
   @override
@@ -149,7 +153,10 @@ class _AdminShellState extends State<AdminShell> {
                 ),
               ),
               StreamBuilder<int>(
-                stream: Stream.periodic(const Duration(seconds: 30), (i) => i),
+                stream: Stream.periodic(
+                  const Duration(seconds: 30),
+                  (i) => i,
+                ),
                 builder: (_, __) {
                   final now = DateTime.now();
 
@@ -313,31 +320,28 @@ class _AdminShellState extends State<AdminShell> {
                                     ),
                                   ),
                                 ),
-                                if (i == 2)
+
+                                if (i == 1)
+                                  Obx(() {
+                                    final count = TransactionController
+                                            .to
+                                            .countByStatus('antri') +
+                                        TransactionController
+                                            .to
+                                            .countByStatus('diproses') +
+                                        TransactionController
+                                            .to
+                                            .countByStatus('selesai');
+
+                                    return _BadgeCount(count: count);
+                                  }),
+
+                                if (i == 3)
                                   Obx(() {
                                     final count = TransactionController
                                         .to.transactions.length;
 
-                                    return Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 6,
-                                        vertical: 1,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: AppColors.surface2,
-                                        borderRadius:
-                                            BorderRadius.circular(99),
-                                        border:
-                                            Border.all(color: AppColors.border),
-                                      ),
-                                      child: Text(
-                                        '$count',
-                                        style: GoogleFonts.dmSans(
-                                          fontSize: 10,
-                                          color: AppColors.text2,
-                                        ),
-                                      ),
-                                    );
+                                    return _BadgeCount(count: count);
                                   }),
                               ],
                             ),
@@ -417,8 +421,51 @@ class _AdminShellState extends State<AdminShell> {
   }
 
   String _shortDay(int weekday) {
-    const days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+    const days = [
+      'Sen',
+      'Sel',
+      'Rab',
+      'Kam',
+      'Jum',
+      'Sab',
+      'Min',
+    ];
+
     return days[weekday - 1];
+  }
+}
+
+class _BadgeCount extends StatelessWidget {
+  final int count;
+
+  const _BadgeCount({
+    required this.count,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (count <= 0) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: 6,
+        vertical: 1,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.surface2,
+        borderRadius: BorderRadius.circular(99),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Text(
+        '$count',
+        style: GoogleFonts.dmSans(
+          fontSize: 10,
+          color: AppColors.text2,
+        ),
+      ),
+    );
   }
 }
 
